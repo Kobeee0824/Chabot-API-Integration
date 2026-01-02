@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Local Gemini Chatbot</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; }
+        #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
+        .user { color: blue; margin: 5px 0; }
+        .bot { color: green; margin: 5px 0; }
+    </style>
+</head>
+<body>
+<h2>Local Gemini Chatbot</h2>
+<div id="chat"></div>
+<input type="text" id="message" placeholder="Type your message..." style="width:80%;">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+async function sendMessage() {
+    const msgInput = document.getElementById('message');
+    const msg = msgInput.value.trim();
+    if (!msg) return;
+
+    const chatDiv = document.getElementById('chat');
+    chatDiv.innerHTML += `<div class="user"><b>You:</b> ${msg}</div>`;
+
+    msgInput.value = '';
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    // Call PHP backend
+    const res = await fetch('chat.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `message=${encodeURIComponent(msg)}`
+    });
+
+    const data = await res.json();
+    chatDiv.innerHTML += `<div class="bot"><b>Bot:</b> ${data.reply}</div>`;
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+</script>
+</body>
+</html>
